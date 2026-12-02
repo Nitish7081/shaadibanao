@@ -3932,16 +3932,23 @@ async function loadPayments() {
 
     tbody.innerHTML = items.map(p => {
       let statusBadge = '<span class="badge badge-success">✓ Captured</span>';
-      if (p.status === 'created') statusBadge = '<span class="badge badge-warning">⏳ Initiated</span>';
-      else if (p.status === 'failed') statusBadge = '<span class="badge badge-danger">✕ Failed</span>';
+      if (p.status === 'created' || p.status === 'pending') statusBadge = '<span class="badge badge-warning">⏳ Initiated</span>';
+      else if (p.status === 'failed' || p.status === 'refunded') statusBadge = `<span class="badge badge-danger">✕ ${escapeHtml(p.status === 'refunded' ? 'Refunded' : 'Failed')}</span>`;
+
+      const rawGateway = (p.gateway || p.method || '').toLowerCase();
+      const gatewayLabel = rawGateway === 'google_play'
+        ? 'Google Play Billing'
+        : (p.gateway || p.method || 'Razorpay / UPI');
+      const orderRef = p.orderId || p.paymentId || p.id || '-';
+      const typeLabel = p.referenceDescription || p.planId || p.plan || p.purpose || p.type || 'VIP Membership';
 
       return `
         <tr>
-          <td><code>${escapeHtml(p.id)}</code></td>
+          <td><code>${escapeHtml(orderRef)}</code></td>
           <td>${escapeHtml(p.userName || p.userId?.displayName || 'User')}</td>
+          <td>${escapeHtml(typeLabel)}</td>
           <td><strong>₹${(p.amountInr || 0).toLocaleString('en-IN')}</strong></td>
-          <td>${escapeHtml(p.plan || p.purpose || 'VIP Membership')}</td>
-          <td>${escapeHtml(p.method || 'Razorpay / UPI')}</td>
+          <td>${escapeHtml(gatewayLabel)}</td>
           <td>${statusBadge}</td>
           <td>${new Date(p.createdAt || Date.now()).toLocaleDateString('en-IN')}</td>
         </tr>
@@ -4500,7 +4507,7 @@ async function loadSettings() {
 
     if (document.getElementById('setting-female-free-chat')) document.getElementById('setting-female-free-chat').checked = s.femaleFreeChatEnabled !== false;
     if (document.getElementById('setting-male-paid-chat')) document.getElementById('setting-male-paid-chat').checked = s.malePaidChatRequired !== false;
-    if (document.getElementById('setting-male-free-reply')) document.getElementById('setting-male-free-reply').checked = s.maleFreeReplyToFemale !== false;
+    if (document.getElementById('setting-male-free-reply')) document.getElementById('setting-male-free-reply').checked = s.maleFreeReplyToFemale === true;
     if (document.getElementById('setting-male-free-limit')) document.getElementById('setting-male-free-limit').value = s.maleFreeMessageLimit ?? 1;
     if (document.getElementById('setting-pandit-free-chat')) document.getElementById('setting-pandit-free-chat').checked = s.panditFreeChatEnabled !== false;
     if (document.getElementById('setting-pandit-free-limit')) document.getElementById('setting-pandit-free-limit').value = s.panditFreeMessageLimit ?? 1;
