@@ -4678,7 +4678,7 @@ async function loadWithdrawals(status = currentWithdrawalFilter) {
   tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-muted);">Fetching withdrawals...</td></tr>';
 
   try {
-    const res = await apiRequest(`/admin/withdrawals?status=${status}&limit=50`);
+    const res = await adminFetch(`/admin/withdrawals?status=${status}&limit=50`);
     const items = res?.data?.items || [];
     
     // Update badge count
@@ -4742,7 +4742,7 @@ async function approveWithdrawal(id) {
   const ref = prompt('Enter Bank UTR / IMPS Reference Number for this payout:');
   if (ref === null) return;
   try {
-    const res = await apiRequest(`/admin/withdrawals/${id}/approve`, {
+    const res = await adminFetch(`/admin/withdrawals/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ referenceNumber: ref || undefined }),
     });
@@ -4757,7 +4757,7 @@ async function rejectWithdrawal(id) {
   const reason = prompt('Enter reason for rejecting this payout request:');
   if (reason === null) return;
   try {
-    const res = await apiRequest(`/admin/withdrawals/${id}/reject`, {
+    const res = await adminFetch(`/admin/withdrawals/${id}/reject`, {
       method: 'POST',
       body: JSON.stringify({ reason: reason || 'Bank details could not be verified' }),
     });
@@ -4780,7 +4780,7 @@ async function loadErrorMonitoring() {
   tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-muted);">Fetching error logs...</td></tr>';
 
   try {
-    const res = await apiRequest(`/admin/errors?module=${modFilter}&severity=${sevFilter}&limit=50`);
+    const res = await adminFetch(`/admin/errors?module=${modFilter}&severity=${sevFilter}&limit=50`);
     const items = res?.data?.items || [];
 
     const openCount = items.filter(e => !e.resolved).length;
@@ -4832,7 +4832,7 @@ async function resolveErrorLog(id) {
   const notes = prompt('Enter resolution notes (optional):');
   if (notes === null) return;
   try {
-    await apiRequest(`/admin/errors/${id}/resolve`, {
+    await adminFetch(`/admin/errors/${id}/resolve`, {
       method: 'PATCH',
       body: JSON.stringify({ resolutionNotes: notes || 'Verified and resolved by administrator' }),
     });
@@ -4851,7 +4851,7 @@ async function loadDatabaseMonitoring() {
   if (grid) grid.innerHTML = '<div style="color:var(--text-muted); padding:20px;">Pinging database cluster...</div>';
 
   try {
-    const res = await apiRequest('/admin/database/monitoring');
+    const res = await adminFetch('/admin/database/monitoring');
     const data = res?.data || {};
 
     const hostEl = document.getElementById('db-mon-host');
